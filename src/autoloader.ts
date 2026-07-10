@@ -38,29 +38,6 @@ export function resetToolCache(): void {
  * Discover and load all tools from the tools directory
  */
 export async function discoverTools(): Promise<ToolDefinition[]> {
-  const toolsDir = join(__dirname, 'tools');
-  const files = await readdir(toolsDir);
-
-  // Filter for .js files (production) or .ts files (development)
-  // Exclude test files and declaration files
-  const toolFiles = files.filter(
-    (file) =>
-      (file.endsWith('.js') || file.endsWith('.ts')) &&
-      !file.includes('.test.') &&
-      !file.endsWith('.d.ts')
-  );
-
-  const tools: ToolDefinition[] = [];
-
-  for (const file of toolFiles) {
-    const toolPath = join(toolsDir, file);
-    const toolUrl = pathToFileURL(toolPath).href;
-    const module = await import(toolUrl);
-
-    // Check if module exports tool metadata
-    if (module.toolDefinition) {
-      tools.push(module.toolDefinition);
-    }
   if (cachedToolsPromise) {
     return cachedToolsPromise;
   }
@@ -83,7 +60,8 @@ export async function discoverTools(): Promise<ToolDefinition[]> {
 
       for (const file of toolFiles) {
         const toolPath = join(toolsDir, file);
-        const module = await import(toolPath);
+        const toolUrl = pathToFileURL(toolPath).href;
+        const module = await import(toolUrl);
 
         // Check if module exports tool metadata
         if (module.toolDefinition) {
